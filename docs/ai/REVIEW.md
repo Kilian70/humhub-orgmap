@@ -42,3 +42,44 @@ Quellen am 16.11.2026 geprüft: offizieller Tag v1.19.4 und Core-Konfiguration (
 Commits, Pushes und PRs sind ausdrücklich freigegeben; Merge, Release und Deployment sind nicht Teil dieses Auftrags. Ausführung in kurzlebigen GitHub-Umgebungen mit synthetischen Daten. Keine produktive oder lokale MAMP-Installation angefasst. Die tatsächlich abgeschlossenen Tests und Grenzen werden in der PR-Beschreibung mit Run-Links dokumentiert; ein Syntaxcheck allein ist kein Kompatibilitätsnachweis.
 
 Die bestehenden fachlichen Tests werden für die neue Zielversion unverändert ausgeführt. Keine Tests abgeschaltet und keine Modul-Mindestversion angehoben. Basiskontrollen der vorhandenen Workflows bleiben erhalten. Ergebnisse sind bis zum Abschluss der aktuellen PR-Checks ausdrücklich offen.
+
+# OrgMap – Framework-Abgleich und Paketkorrektur
+
+- Grundlage: OrgMap-Arbeitskopie auf `12373f1`, Framework `66ad0f4`, HumHub
+  1.19.6 `52e49db` und 1.20-Entwicklungsstand `ac8c819`.
+- Select2 im Verbindungsformular durch eine beschriftete native Mehrfachauswahl
+  ersetzt, alte Buttonklassen aktualisiert und den Legacy-Uploadpfad mit
+  `@root` beziehungsweise dem bisherigen `@webroot` abgeglichen.
+- Das private ZIP enthält eine Sperre für destruktive Deinstallation. Sie
+  erfüllt die strukturelle Dateiprüfung. Die vollständige Tabellenbereinigung
+  nach MG-STRUCT-04 ist bewusst ausgenommen. Bei Updates von sehr alten
+  Installationen vor dem Kopieren die dokumentierte Migration-Archivierung
+  durchführen, damit alte Dateien erhalten bleiben.
+- Admin-Zugriff behält die eigene delegierbare OrgMap-Berechtigung. Die
+  Abweichung von der Admin-Basisklasse bleibt offen, bis direkte HTTP-Tests
+  mit den vorgesehenen Rollen die wirksamen Regeln belegen.
+- 1.20: Quellcodeabgleich mit dem offiziellen Migrationsleitfaden, kein
+  Laufzeittest. Die alten Icon- und Menüklassennamen nutzen noch die dokumentierten
+  Übergangsklassen. HH-API-001 benötigt die konfigurierte Parser-Umgebung.
+- Datenschutz: DP-01 Freitext und Autorenmetadaten, DP-02 Space-/Objektzugriff,
+  DP-03 Sichtbarkeit sensibler Freitexte, DP-04 Löschung/Anonymisierung, DP-05
+  Fristen, DP-06 Auskunft/Korrektur und DP-08 Protokolle bleiben teilweise oder
+  ganz offen. DP-07 externe Bildabrufe sind relevant und offen. DP-09 ist
+  mangels eigener Benachrichtigungen nicht zutreffend. DP-10 Gastzugriff ist
+  standardmässig aus. DP-11 geschützte Dateien sind abgedeckt, Direktlinks nach
+  Rechteentzug bleiben offen. DP-12 Prüfungen nutzen isolierte synthetische
+  Daten. DP-13 Betreiberentscheidungen und vollständiger Nachweis bleiben offen.
+- Vollständige WCAG-2.2-Prüfung mit Tastatur, Screenreader, Kontrast und Reflow
+  bleibt offen.
+- Zentraler Runner unter HumHub 1.19.6: 65 Unit-Tests und 360 Assertions
+  bestanden, einschliesslich Datensatz- und Dateierhalt beim Deaktivieren.
+- Der bestehende Firefox-/Selenium-Browsertest bestand mit 10 Assertions.
+- Der Basischeck und die Strukturprüfung des privaten ZIPs bestanden.
+
+## OrgMap 1.4.11 – bestätigte Datenlöschung
+
+Der frühere Sperrhinweis beschreibt den Zwischenstand. Der Release-Build
+bietet Systemadministratoren mit «ORG verwalten» einen eigenen bestätigten
+Löschschritt. Die normale Deaktivierung erhält OrgMap-Daten.
+HumHub 1.19.6: 66 Unit-Tests und 378 Assertions sowie ein Firefox-Test mit
+79 Assertions bestanden. Der Firefox-Test lief mit dem lokalen Vorgängerpaket.

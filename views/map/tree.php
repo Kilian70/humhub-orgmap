@@ -44,7 +44,7 @@ $typeLabels = [
 
 			<button
 				type="button"
-				class="btn btn-default btn-sm"
+				class="btn btn-light btn-sm"
 				id="tree-expand-all"
 				aria-label="<?= Yii::t('OrgmapModule.base', 'Alle Gruppen öffnen') ?>"
 			>
@@ -53,7 +53,7 @@ $typeLabels = [
 
 			<button
 				type="button"
-				class="btn btn-default btn-sm"
+				class="btn btn-light btn-sm"
 				id="tree-collapse-all"
 				aria-label="<?= Yii::t('OrgmapModule.base', 'Alle Gruppen schliessen') ?>"
 			>

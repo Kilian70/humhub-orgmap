@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "module_id": "orgmap",
+  "targets": [
+    {
+      "humhub_version": "1.19.6",
+      "core_commit": "52e49dbab8b0bffd2c32f33b68967f446381e1ee"
+    },
+    {
+      "humhub_version": "1.20.0",
+      "core_commit": "ac8c8197ad6dba8529678b02767d0a45461a651d",
+      "note": "Unreleased development snapshot for static compatibility review."
+    }
+  ],
+  "php_versions": [
+    "8.2",
+    "8.3",
+    "8.4",
+    "8.5"
+  ],
+  "framework": {
+    "repository": "Kilian70/humhub-ai-dev",
+    "commit": "66ad0f4f0582500f9da785080c900864d4aa047a",
+    "provenance": "manually-supplied",
+    "bundle_digest": "fd4ec0e748cf083992d6f29efe3d9e71bfa4f89d81f2357e845f1186a2f7c7d0"
+  }
+}

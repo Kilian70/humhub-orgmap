@@ -9,6 +9,10 @@ class PreservingMigrationService extends \humhub\services\MigrationService
     {
         LegacyMigrationArchive::prepare($modulePath);
         foreach (glob($modulePath . '/migrations/legacy/*.php') as $archived) {
+            if (basename($archived) === 'uninstall.php'
+                && LegacyMigrationArchive::isUninstallGuard($modulePath . '/migrations/uninstall.php')) {
+                continue;
+            }
             if (is_file($modulePath . '/migrations/' . basename($archived))) {
                 throw new \LogicException('Incomplete OrgMap code replacement: a historical migration is still in the executable migration directory. Retain it only in migrations/legacy.');
             }
@@ -29,6 +33,6 @@ class PreservingMigrationService extends \humhub\services\MigrationService
 
     public function uninstall(): ?bool
     {
-        throw new \LogicException('OrgMap data is retained on disable. Destructive uninstall is not available through the migration service.');
+        throw new \LogicException('Use the confirmed uninstall action in OrgMap administration.');
     }
 }

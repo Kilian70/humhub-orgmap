@@ -99,3 +99,14 @@ P1-Browserprüfung bestanden; manuelle ALT-Prüfung beider Labeltypen bei 50 % /
 einschließlich Speichern/Neuladen vom Nutzer am 13.10.2026 als bestanden bestätigt.
 Das Paket wurde zusätzlich auf Vollständigkeit, Archivstruktur, Prüfsummen und
 PHP-/JavaScript-Syntax kontrolliert. Seine Erstellung führt keine Migration aus.
+# Deaktivieren und deinstallieren
+
+**Deaktivieren** erhält Karten, Dateien und Einstellungen. Vor einer endgültigen
+Deinstallation Datenbank und Dateien sichern. Als Systemadministrator in der
+OrgMap-Verwaltung **OrgMap-Daten dauerhaft löschen** öffnen, `ORGMAP` eingeben
+und absenden. OrgMap löscht seine Daten und deaktiviert sich. Danach lassen sich
+die Moduldateien in der HumHub-Modulverwaltung entfernen.
+
+Wurde OrgMap bereits deaktiviert, muss es für diesen Löschschritt zuerst wieder
+aktiviert werden. Bei einer Fehlermeldung die Moduldateien behalten und den
+Fehler beheben, bevor du die Bereinigung erneut startest.

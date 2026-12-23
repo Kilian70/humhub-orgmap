@@ -3,7 +3,6 @@
 use humhub\modules\orgmap\components\ActiveForm;
 use humhub\helpers\Html;
 use yii\helpers\ArrayHelper;
-use kartik\select2\Select2;
 use humhub\modules\orgmap\models\Node;
 use humhub\modules\orgmap\models\Organ;
 use humhub\modules\orgmap\models\Connection;
@@ -299,7 +298,7 @@ $this->title = Yii::t('OrgmapModule.base', 'ORG. Kreis');
 
 	<div id="orgmap-image-warning" class="alert alert-warning" role="status" hidden>
     <?= Html::encode(Yii::t('OrgmapModule.base', 'Ein Bild ist ausgewählt, wird bei dieser Darstellung aber nicht angezeigt.')) ?>
-    <?= Html::button(Html::encode(Yii::t('OrgmapModule.base', 'Ausgewähltes Bild anzeigen')), ['type' => 'button', 'id' => 'orgmap-show-image', 'class' => 'btn btn-default btn-sm']) ?>
+    <?= Html::button(Html::encode(Yii::t('OrgmapModule.base', 'Ausgewähltes Bild anzeigen')), ['type' => 'button', 'id' => 'orgmap-show-image', 'class' => 'btn btn-light btn-sm']) ?>
 </div>
 
 	<div class="orgmap-color-opacity-field">
@@ -330,13 +329,9 @@ $this->title = Yii::t('OrgmapModule.base', 'ORG. Kreis');
 		
 		
 	<?= $form->field($model, 'connectionIds')
-		->label(false)
-		->widget(
-	
-			Select2::class,
-	
-		[
-			'data' => ArrayHelper::map(
+		->label(Yii::t('OrgmapModule.base', 'Verbindungen auswählen'))
+		->dropDownList(
+			ArrayHelper::map(
 	
 				\humhub\modules\orgmap\helpers\AccessHelper::nodeQuery()
 					->andWhere(['!=', 'id', $model->id])
@@ -347,22 +342,7 @@ $this->title = Yii::t('OrgmapModule.base', 'ORG. Kreis');
 				'title'
 			),
 	
-			'options' => [
-	
-				'multiple' => true,
-	
-				'placeholder' => Yii::t(
-					'OrgmapModule.base',
-					'Verbindungen auswählen'
-				),
-			],
-	
-			'pluginOptions' => [
-	
-				'allowClear' => true,
-			],
-		]
-	
+			['multiple' => true, 'size' => 6, 'data-ui-picker' => null]
 	) ?>
 	
 	<?php
@@ -557,7 +537,7 @@ $this->title = Yii::t('OrgmapModule.base', 'ORG. Kreis');
 	<button
 		type="button"
 		id="center-node"
-		class="btn btn-default btn-sm"
+		class="btn btn-light btn-sm"
 	>
 		<?= Yii::t(
 			'OrgmapModule.base',
@@ -568,7 +548,7 @@ $this->title = Yii::t('OrgmapModule.base', 'ORG. Kreis');
 	<button
 		type="button"
 		id="fill-workspace"
-		class="btn btn-default btn-sm"
+		class="btn btn-light btn-sm"
 	>
 		<?= Yii::t(
 			'OrgmapModule.base',

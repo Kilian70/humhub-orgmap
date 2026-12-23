@@ -16,7 +16,8 @@ final class LegacyAssetImport
 
     public static function run(): void
     {
-        $public = Yii::getAlias('@webroot/uploads/orgmap/assets');
+        $root = Yii::getAlias('@root', false) ?: Yii::getAlias('@webroot');
+        $public = $root . '/uploads/orgmap/assets';
         $archive = self::archivePath();
         $source = is_dir($public) ? $public : $archive;
         if (is_link($public) || is_link($archive)) {

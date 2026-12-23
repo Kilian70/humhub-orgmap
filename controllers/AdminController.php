@@ -11,6 +11,8 @@ use humhub\modules\orgmap\models\SettingsForm;
 use humhub\modules\orgmap\models\Organ;
 use humhub\modules\orgmap\helpers\WorkspaceHelper;
 use humhub\modules\orgmap\permissions\ManageOrgMap;
+use humhub\modules\orgmap\services\ConfirmedUninstall;
+use yii\web\BadRequestHttpException;
 use yii\filters\VerbFilter;
 use yii\web\ForbiddenHttpException;
 
@@ -31,6 +33,7 @@ class AdminController extends Controller
 			'verbs' => [
 				'class' => VerbFilter::class,
 				'actions' => [
+					'uninstall' => ['POST'],
 					'delete' => ['POST'], 'toggle-visible' => ['POST'], 'toggle-lines' => ['POST'],
 					'reset-label' => ['POST'], 'save-connection-label' => ['POST'],
 					'fit-workspace-to-background' => ['POST'],
@@ -38,6 +41,20 @@ class AdminController extends Controller
 			],
 		]);
 	}
+
+    public function actionUninstall()
+    {
+        if (!Yii::$app->user->isAdmin()) {
+            throw new ForbiddenHttpException();
+        }
+        $confirmation = Yii::$app->request->post('confirmation');
+        if ($confirmation !== ConfirmedUninstall::CONFIRMATION) {
+            throw new BadRequestHttpException(Yii::t('OrgmapModule.base', 'Gib zur Bestätigung ORGMAP ein.'));
+        }
+
+        ConfirmedUninstall::run($confirmation);
+        return $this->redirect(['/admin/module/list']);
+    }
 
     public function actionIndex()
     {

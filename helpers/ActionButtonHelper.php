@@ -24,8 +24,8 @@ class ActionButtonHelper
 	
 			[
 				'class' => $visible
-					? 'btn btn-secondary btn-xs orgmap-action-btn'
-					: 'btn btn-success btn-xs orgmap-action-btn',
+					? 'btn btn-secondary btn-sm orgmap-action-btn'
+					: 'btn btn-success btn-sm orgmap-action-btn',
 			
 				'encode' => false,
 			
@@ -64,7 +64,7 @@ class ActionButtonHelper
 			$url,
 
 			[
-				'class' => 'btn btn-warning btn-xs orgmap-action-btn',
+				'class' => 'btn btn-warning btn-sm orgmap-action-btn',
 
 				'encode' => false,
 
@@ -94,7 +94,7 @@ class ActionButtonHelper
 			$url,
 	
 			[
-				'class' => 'btn btn-info btn-xs orgmap-action-btn',
+				'class' => 'btn btn-info btn-sm orgmap-action-btn',
 	
 				'encode' => false,
 	
@@ -128,7 +128,7 @@ class ActionButtonHelper
 			$url,
 	
 			[
-				'class' => 'btn btn-danger btn-xs orgmap-action-btn',
+				'class' => 'btn btn-danger btn-sm orgmap-action-btn',
 	
 				'encode' => false,
 	

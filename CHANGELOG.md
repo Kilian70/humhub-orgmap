@@ -7,6 +7,15 @@ Versioning** where practical.
 
 ------------------------------------------------------------------------
 
+## [1.4.11]
+
+- Preserve OrgMap data on deactivation and offer an explicit, confirmed data
+  removal action for system administrators with OrgMap management permission.
+- Replace the direct Select2 dependency, update legacy button styles and adapt
+  the legacy upload path for HumHub 1.20.
+- Use static PHPUnit data providers and integrate the humhub-ai-dev checks.
+- Build a clean installation ZIP without development files.
+
 ## [1.4.10] - 2026-11-08
 
 ### Fixed

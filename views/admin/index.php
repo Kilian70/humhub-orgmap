@@ -558,4 +558,15 @@ $externalNodes = \humhub\modules\orgmap\helpers\AccessHelper::nodeQuery()
 	</table>
 	</div>
 
+    <?php if (Yii::$app->user->isAdmin()): ?>
+        <details class="mt-4">
+            <summary><?= Yii::t('OrgmapModule.base', 'OrgMap-Daten dauerhaft löschen') ?></summary>
+            <p><?= Yii::t('OrgmapModule.base', 'Dies löscht alle Karten, Verbindungen, OrgMap-Dateien und Einstellungen und deaktiviert OrgMap. Erstelle vorher eine Sicherung. Die Moduldateien kannst du danach in der HumHub-Modulverwaltung entfernen.') ?></p>
+            <?= Html::beginForm(['/orgmap/admin/uninstall'], 'post') ?>
+                <?= Html::label(Yii::t('OrgmapModule.base', 'Zur Bestätigung ORGMAP eingeben'), 'orgmap-uninstall-confirmation') ?>
+                <?= Html::textInput('confirmation', '', ['id' => 'orgmap-uninstall-confirmation', 'class' => 'form-control', 'required' => true, 'pattern' => 'ORGMAP', 'autocomplete' => 'off']) ?>
+                <?= Html::submitButton(Yii::t('OrgmapModule.base', 'OrgMap-Daten endgültig löschen'), ['class' => 'btn btn-danger mt-2']) ?>
+            <?= Html::endForm() ?>
+        </details>
+    <?php endif; ?>
 </div>

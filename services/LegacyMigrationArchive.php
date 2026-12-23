@@ -7,6 +7,14 @@ use LogicException;
 /** Relocate only verified historical upload leftovers; never execute or discard them. */
 final class LegacyMigrationArchive
 {
+    public static function isUninstallGuard(string $path): bool
+    {
+        return !is_link($path) && is_file($path)
+            && hash_file('sha256', $path) === self::UNINSTALL_GUARD_HASH;
+    }
+
+    private const UNINSTALL_GUARD_HASH = '181228185dab3957bccf6c1169d75127a7c90b5596e187b297ba04e1c6cdcbfc';
+
     public static function prepare(string $modulePath): void
     {
         $directory = $modulePath . '/migrations';
@@ -27,6 +35,9 @@ final class LegacyMigrationArchive
             if (!is_string($name) || !preg_match('/^(m[0-9]{6}_[0-9]{6}_[a-z0-9_]+|uninstall)\.php$/D', $name)
                 || !is_string($hash) || !preg_match('/^[a-f0-9]{64}$/D', $hash)) {
                 throw new LogicException('Invalid OrgMap historical migration manifest entry.');
+            }
+            if ($name === 'uninstall.php' && self::isUninstallGuard($directory . '/' . $name)) {
+                continue;
             }
             if (file_exists($directory . '/' . $name) || is_link($directory . '/' . $name)) {
                 $pending[$name] = $hash;

@@ -129,7 +129,7 @@ class ControllerPermissionsTest extends OrgMapTestCase
 		}
 	}
 
-	public function managementActionProvider(): array
+	public static function managementActionProvider(): array
 	{
 		return [
 			['controllerClass' => AdminController::class, 'actionId' => 'index'],
@@ -154,7 +154,7 @@ class ControllerPermissionsTest extends OrgMapTestCase
 		];
 	}
 
-	public function viewActionProvider(): array
+	public static function viewActionProvider(): array
 	{
 		return [
 			['actionId' => 'index'],

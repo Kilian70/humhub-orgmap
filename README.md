@@ -15,9 +15,9 @@
 
 # ORGMAP
 
-**Version:** 1.4.10\
+**Version:** 1.4.11\
 **Author & Maintainer:** Kilian Schmid\
-**Supported release lines:** HumHub 1.19 and 1.20\
+**Runtime tested:** HumHub 1.19.6. HumHub 1.20 preparation is based on source review.\
 **License:** GNU Affero General Public License v3.0 or later (`AGPL-3.0-or-later`)
 
 ------------------------------------------------------------------------
@@ -310,10 +310,10 @@ ORGMAP is actively developed.
 
 Contributions, feature requests and bug reports are welcome.
 
-## Veröffentlichung 1.4.10
+## Veröffentlichung 1.4.11
 
 Das geprüfte Installations-ZIP steht unter den GitHub-Releases bereit.
-[Prüfstand und verbleibende Grenzen](docs/TESTING-1.4.10.md).
+[Prüfstand und verbleibende Grenzen](docs/TESTING-1.4.11.md).
 
 
 
