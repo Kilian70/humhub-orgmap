@@ -68,7 +68,8 @@ jobs:
         with:
           persist-credentials: false
       - name: PHP-Parser installieren
-        run: python3 -m pip install --only-binary=:all: tree-sitter==0.27.0 tree-sitter-php==0.25.2
+        run: |
+          python3 -m pip install --only-binary=:all: tree-sitter==0.27.0 tree-sitter-php==0.25.2
       - name: HumHub und Yii als Quelltext prüfen
         run: |
           python3 tools/humhub-ai/api_check.py --root . --cores "$RUNNER_TEMP/humhub-cores" --fetch
