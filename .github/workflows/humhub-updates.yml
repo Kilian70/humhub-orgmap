@@ -20,6 +20,8 @@ permissions:
 
 jobs:
   updates:
+    # External fork pull requests cannot access repository secrets.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -43,6 +45,7 @@ jobs:
           path: .humhub-ai-central
           persist-credentials: false
       - name: Regelstand und Belege prüfen
+        shell: bash
         env:
           REQUIRE_COMPLETE: ${{ github.event_name == 'workflow_dispatch' && inputs.require_complete }}
         run: |
