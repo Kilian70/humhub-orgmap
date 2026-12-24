@@ -7,7 +7,7 @@
       "core_commit": "52e49dbab8b0bffd2c32f33b68967f446381e1ee"
     },
     {
-      "humhub_version": "1.20.0",
+      "humhub_version": "1.20.0-dev",
       "core_commit": "ac8c8197ad6dba8529678b02767d0a45461a651d",
       "note": "Unreleased development snapshot for static compatibility review."
     }

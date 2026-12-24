@@ -37,6 +37,16 @@ jobs:
       php: '["8.2", "8.3"]'
       databases: '[{"engine":"mysql","version":"8.4"}]'
 
+  release-1196:
+    name: HumHub 1.19.6
+    uses: humhub/module-coding-standards/.github/workflows/codeception-base.yml@e834750c27074b0e7d4c08ddbebf911bd26c5dfa
+    with:
+      module-id: orgmap
+      # Official v1.19.6 developer sources, including core tests.
+      humhub-branch: 52e49dbab8b0bffd2c32f33b68967f446381e1ee
+      php: '["8.2", "8.3", "8.5"]'
+      databases: '[{"engine":"mysql","version":"8.4"}]'
+
   frontend:
     name: OrgMap frontend regressions
     runs-on: ubuntu-latest

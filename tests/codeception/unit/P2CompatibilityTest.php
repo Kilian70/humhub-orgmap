@@ -45,8 +45,18 @@ class P2CompatibilityTest extends OrgMapTestCase
                     $this->assertSame($space->guid, $query['cguid']);
                 }
             }
-            $image = method_exists($space, 'getImage') ? $space->getImage() : $space->getProfileImage();
-            $this->assertSame($image->getUrl(), SpacePresentationHelper::imageUrl($space));
+            $this->assertSame($space->getImage()->getUrl(), SpacePresentationHelper::imageUrl($space));
+
+            // A fresh Space must initialize its image through the current core event.
+            $freshSpace = Space::findOne($space->id);
+            $this->assertNotNull($freshSpace);
+            $eventSeen = false;
+            $freshSpace->on(Space::EVENT_INIT_PROFILE_IMAGE, static function () use (&$eventSeen): void {
+                $eventSeen = true;
+            });
+            $url = SpacePresentationHelper::imageUrl($freshSpace);
+            $this->assertTrue($eventSeen);
+            $this->assertSame($freshSpace->getImage()->getUrl(), $url);
         } finally { Yii::$app->urlManager->enablePrettyUrl = $original; }
     }
 

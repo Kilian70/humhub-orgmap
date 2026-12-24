@@ -8,9 +8,7 @@ final class SpacePresentationHelper
 {
     public static function imageUrl(Space $space): string
     {
-        // AssetImage (including its initialization events) on 1.19; legacy API on 1.18.
-        $image = method_exists($space, 'getImage') ? $space->getImage() : $space->getProfileImage();
-        return $image->getUrl();
+        return $space->getImage()->getUrl();
     }
 
     public static function aboutUrl(Space $space): string

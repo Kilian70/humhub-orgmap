@@ -83,3 +83,34 @@ bietet Systemadministratoren mit «ORG verwalten» einen eigenen bestätigten
 Löschschritt. Die normale Deaktivierung erhält OrgMap-Daten.
 HumHub 1.19.6: 66 Unit-Tests und 378 Assertions sowie ein Firefox-Test mit
 79 Assertions bestanden. Der Firefox-Test lief mit dem lokalen Vorgängerpaket.
+
+## API-Hinweise – 24.12.2026
+
+Ausgangscommit `03ef459dc28ac2bcbf3440607e5dac0ae484bc89`. Vorabnachweis und Quellen im Chat
+und in PROJEKT.md. Ausgangslauf
+[HumHub AI Basisprüfung](https://github.com/Kilian70/humhub-orgmap/actions/runs/51536286735).
+
+- Bestätigte API-Abkündigung: SpacePresentationHelper::imageUrl() enthielt
+  den alten Aufruf getProfileImage() als Rückfall. Seit der deklarierten
+  Mindestversion 1.19 steht getImage() zur Verfügung. Der Rückfall entfällt.
+  Die beiden Bildtests verwenden die aktuelle API und prüfen das
+  Initialisierungsereignis an einem frischen Space.
+- IconPicker::widget() (widgets/views/icon-picker.php) ist unter 1.19
+  über Select2, Kartik InputWidget und Yii InputWidget von `yii\base\Widget`
+  geerbt. Der statische Prüfer indiziert Kartik-Pakete bisher nicht.
+  Der UNRESOLVED-Hinweis belegt daher keinen fehlenden Methodenaufruf.
+  Der bestehende Aufruf bleibt erhalten; der Kompatibilitätstest prüft
+  zusätzlich die Zuordnung von Eingabefeld und Label.
+  Der 1.20-Entwicklungsstand bietet eine Übergangsklasse für den alten
+  Namespace. Die spätere Umstellung ist vor 1.21 separat zu prüfen.
+- Die Kernkonfiguration des unveröffentlichten Commits `ac8c8197ad6dba8529678b02767d0a45461a651d`
+  nennt 1.20.0-dev. Die Prüfkonfiguration übernimmt exakt diese Angabe.
+  Kein veröffentlichtes 1.20-Release und keine Laufzeitzusage für 1.20.
+- Der bestehende Laufzeit-Workflow wird um die tatsächliche 1.19.6-Entwicklerquelle
+  und PHP 8.2/8.3/8.5 erweitert. Die vorhandenen Tests für 1.19.3 und 1.19.4
+  bleiben bestehen. Resultate folgen aus den GitHub-Läufen dieses Commits.
+
+Die Korrektur betrifft den Bildaufruf; Zugriffsentscheidungen, Datenbank,
+Migrationen, Dateispeicherung und neue Berechtigungen sind nicht betroffen.
+Die bisherigen offenen Datenschutz-, Barrierefreiheits- und Änderungskennungen
+bleiben offen. Keine Änderung an Modulversion oder produktiver Installation.

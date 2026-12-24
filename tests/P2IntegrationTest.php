@@ -29,15 +29,13 @@ foreach ([false, true] as $pretty) {
     }
 }
 $app->urlManager->enablePrettyUrl = false;
-$expectedImage = method_exists($space, 'getImage') ? $space->getImage()->getUrl() : $space->getProfileImage()->getUrl();
-check(SpacePresentationHelper::imageUrl($space) === $expectedImage, 'Version-specific Space image API mismatch');
-if (method_exists($space, 'getImage')) {
-    $eventSpace = humhub\modules\space\models\Space::findOne(1);
-    $imageEvent = false;
-    $eventSpace->on($eventSpace::EVENT_INIT_PROFILE_IMAGE, static function () use (&$imageEvent): void { $imageEvent = true; });
-    SpacePresentationHelper::imageUrl($eventSpace);
-    check($imageEvent, 'New image initialization event was bypassed');
-}
+$expectedImage = $space->getImage()->getUrl();
+check(SpacePresentationHelper::imageUrl($space) === $expectedImage, 'Space image API mismatch');
+$eventSpace = humhub\modules\space\models\Space::findOne(1);
+$imageEvent = false;
+$eventSpace->on($eventSpace::EVENT_INIT_PROFILE_IMAGE, static function () use (&$imageEvent): void { $imageEvent = true; });
+SpacePresentationHelper::imageUrl($eventSpace);
+check($imageEvent, 'Image initialization event was bypassed');
 
 foreach ([20, 5000, 5001, 10000] as $value) {
     $candidate = new Node(['title' => 'Boundary', 'width' => $value, 'height' => $value]);

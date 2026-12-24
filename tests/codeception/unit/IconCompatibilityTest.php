@@ -40,6 +40,8 @@ final class IconCompatibilityTest extends OrgMapTestCase
         $picker = IconPickerWidget::widget(['model' => $model]);
 
         $this->assertStringContainsString('name="Node[icon_class]"', $picker);
+        $this->assertStringContainsString('id="node-icon_class"', $picker);
+        $this->assertStringContainsString('for="node-icon_class"', $picker);
         $this->assertNotEmpty(Icon::getNames());
         $this->assertNotSame('', trim((string) Icon::get($model->icon_class)));
     }
