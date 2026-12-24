@@ -15,9 +15,9 @@
 
 # ORGMAP
 
-**Version:** 1.4.11\
+**Version:** 1.4.12\
 **Author & Maintainer:** Kilian Schmid\
-**Runtime tested:** HumHub 1.19.6. HumHub 1.20 preparation is based on source review.\
+**Runtime tested:** HumHub 1.19.3, 1.19.4 and 1.19.6. HumHub 1.20 preparation is based on source review.\
 **License:** GNU Affero General Public License v3.0 or later (`AGPL-3.0-or-later`)
 
 ------------------------------------------------------------------------
@@ -293,14 +293,12 @@ Planned features:
 
 See **CHANGELOG.md** for release history.
 
-The current release was verified with HumHub 1.19.3 on PHP 8.3.30 / MySQL
-8.0.44 with local file storage. Codeception passed 65 tests with 356 assertions,
-plus the module browser test. HumHub 1.20 icon compatibility follows the official
-HumHub icon renderer and icon picker APIs; a local 1.20 runtime was not available
-for this release.
+The runtime checks for this release cover seven HumHub/PHP combinations
+with HumHub 1.19.3, 1.19.4 and 1.19.6. Each passed 67 tests with 381 assertions.
+The 1.19.6 checks include PHP 8.5. See the [release test report](docs/TESTING-1.4.12.md).
+HumHub 1.20 preparation is based on a source review. A 1.20 runtime test is pending.
 See [installation, upgrade and backup instructions](INSTALLATION-UPGRADE.md)
-for the package scope and deployment precautions. Other runtime combinations
-require separate verification; compatibility with HumHub 2.x is not claimed.
+for the package scope and deployment precautions.
 
 ------------------------------------------------------------------------
 
@@ -310,10 +308,10 @@ ORGMAP is actively developed.
 
 Contributions, feature requests and bug reports are welcome.
 
-## Veröffentlichung 1.4.11
+## Veröffentlichung 1.4.12
 
 Das geprüfte Installations-ZIP steht unter den GitHub-Releases bereit.
-[Prüfstand und verbleibende Grenzen](docs/TESTING-1.4.11.md).
+[Prüfstand und verbleibende Grenzen](docs/TESTING-1.4.12.md).
 
 
 

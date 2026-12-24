@@ -114,3 +114,12 @@ Die Korrektur betrifft den Bildaufruf; Zugriffsentscheidungen, Datenbank,
 Migrationen, Dateispeicherung und neue Berechtigungen sind nicht betroffen.
 Die bisherigen offenen Datenschutz-, Barrierefreiheits- und Änderungskennungen
 bleiben offen. Keine Änderung an Modulversion oder produktiver Installation.
+
+## Veröffentlichung 1.4.12 – 24.12.2026
+
+Funktionscommit `907d4d07a59dd340b39cacd746fad405e9df18c9`. Die sieben HumHub-/PHP-Kombinationen
+bestanden je 67 Tests und 381 Assertions, inklusive Bild-API und Icon-Picker.
+API-/Metadaten-/Syntax-, Qualitäts- und Regelstandsprüfung waren erfolgreich.
+Die Belege und offenen Laufzeitprüfungen sind in [TESTING-1.4.12.md](../TESTING-1.4.12.md)
+dokumentiert. Die Versionsanhebung betrifft Modulmetadaten und Dokumentation.
+Die Mindestversion bleibt 1.19. Die 1.20-Prüfung ist ein Quellcodeabgleich.

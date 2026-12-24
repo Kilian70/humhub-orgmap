@@ -7,6 +7,21 @@ Versioning** where practical.
 
 ------------------------------------------------------------------------
 
+## [1.4.12] - 2026-12-24
+
+### Fixed
+
+- Use the current HumHub 1.19 Space image API for organization map nodes.
+- Correct the core API-check target for the unpublished HumHub 1.20 development
+  revision and the central rule-status workflow.
+
+### Tested
+
+- Extend runtime checks to HumHub 1.19.6 including PHP 8.5. Retain the
+  HumHub 1.19.3 and 1.19.4 checks with PHP 8.2 and 8.3.
+- Verify Space image initialization and HumHub's core icon picker.
+- The minimum HumHub version is 1.19. A HumHub 1.20 runtime test is pending.
+
 ## [1.4.11]
 
 - Preserve OrgMap data on deactivation and offer an explicit, confirmed data
