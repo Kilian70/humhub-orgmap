@@ -293,12 +293,22 @@ $this->title = Yii::t('OrgmapModule.base', 'ORG. Kreis');
 	
 		<?= $form->field($model, 'custom_image')
 			->textInput(['aria-describedby' => 'orgmap-image-load-status']) ?>
+        <?php if (!$model->isNewRecord && $model->is_background): ?>
+            <?= Html::button(Html::encode(Yii::t('OrgmapModule.base', 'Bild prüfen')), [
+                'id' => 'orgmap-check-background', 'type' => 'button', 'class' => 'btn btn-light btn-sm',
+            ]) ?>
+            <?= Html::button(Html::encode(Yii::t('OrgmapModule.base', 'Vorgeschlagene Grösse übernehmen')), [
+                'id' => 'orgmap-apply-background-size', 'type' => 'button', 'class' => 'btn btn-light btn-sm', 'hidden' => true,
+            ]) ?>
+        <?php endif; ?>
 	
 	</div>	
 
     <p id="orgmap-image-load-status" role="status"
        data-loading="<?= Html::encode(Yii::t('OrgmapModule.base', 'Bildgrösse wird ermittelt …')) ?>"
-       data-error="<?= Html::encode(Yii::t('OrgmapModule.base', 'Das Bild konnte nicht geladen werden. Prüfe den Link oder gib Breite und Höhe unter «Erweitert» manuell ein.')) ?>"></p>
+       data-error="<?= Html::encode(Yii::t('OrgmapModule.base', 'Das Bild konnte nicht geladen werden. Prüfe den Link oder gib Breite und Höhe unter «Erweitert» manuell ein.')) ?>"
+       data-preview="<?= Html::encode(Yii::t('OrgmapModule.base', 'Bild: {width} × {height} Pixel. Seitenverhältnis: {ratio}. Vorgeschlagene Grösse: {fitWidth} × {fitHeight} Pixel.')) ?>"
+       data-applied="<?= Html::encode(Yii::t('OrgmapModule.base', 'Grösse ins Formular übernommen. Mit «Speichern» bestätigen.')) ?>"></p>
 
 	<div id="orgmap-image-warning" class="alert alert-warning" role="status" hidden>
     <?= Html::encode(Yii::t('OrgmapModule.base', 'Ein Bild ist ausgewählt, wird bei dieser Darstellung aber nicht angezeigt.')) ?>
@@ -867,6 +877,9 @@ let lockedRatio = null;
 const imageLoadStatus = document.getElementById('orgmap-image-load-status');
 const saveNode = document.getElementById('orgmap-save-node');
 const aspectLock = document.getElementById('orgmap-aspect-lock');
+const checkBackground = document.getElementById('orgmap-check-background');
+const applyBackgroundSize = document.getElementById('orgmap-apply-background-size');
+let proposedSize = null;
 let loadingImageSize = false;
 
 function showImageLoadStatus(status = '') {
@@ -900,11 +913,13 @@ function updateBackgroundFields() {
     updateFormGuidance();
 }
 
-function fitNewBackgroundImage() {
+function fitNewBackgroundImage(preview = false) {
+    preview = preview === true;
     const request = ++backgroundImageRequest;
     clearTimeout(imageLoadTimer);
     showImageLoadStatus();
-    if (!$newNode || !backgroundCheckbox.checked) {
+    clearBackgroundProposal();
+    if ((!$newNode && !preview) || !backgroundCheckbox.checked) {
         return;
     }
     const source = nodeField('image_source').value;
@@ -912,9 +927,16 @@ function fitNewBackgroundImage() {
         : source === 'custom' ? nodeField('custom_image').value.trim()
         : source === 'space' ? $spaceImage : null;
 
-    nodeField('width').value = $workspaceWidth;
-    nodeField('height').value = $workspaceHeight;
-    if (!url || !/^(https?:|[/])/i.test(url)) {
+    const fitWidth = preview ? Number(nodeField('width').value) || $workspaceWidth : $workspaceWidth;
+    const fitHeight = preview ? Number(nodeField('height').value) || $workspaceHeight : $workspaceHeight;
+    if (!preview) {
+        nodeField('width').value = fitWidth;
+        nodeField('height').value = fitHeight;
+    }
+    if (!url || !(preview ? /^https?:[/][/]/i : /^(https?:|[/])/i).test(url)) {
+        if (preview) {
+            showImageLoadStatus('error');
+        }
         return;
     }
     if (source === 'custom') {
@@ -939,9 +961,30 @@ function fitNewBackgroundImage() {
         if (!stopWaiting()) {
             return;
         }
-        const scale = Math.min($workspaceWidth / image.naturalWidth, $workspaceHeight / image.naturalHeight);
-        nodeField('width').value = Math.max(20, Math.round(image.naturalWidth * scale));
-        nodeField('height').value = Math.max(20, Math.round(image.naturalHeight * scale));
+        const width = image.naturalWidth;
+        const height = image.naturalHeight;
+        const scale = Math.min(fitWidth / width, fitHeight / height);
+        const size = {
+            width: Math.max(20, Math.round(width * scale)),
+            height: Math.max(20, Math.round(height * scale)),
+        };
+        if (preview) {
+            let a = width;
+            let b = height;
+            while (b) {
+                [a, b] = [b, a % b];
+            }
+            const values = {width, height, ratio: (width / a) + ':' + (height / a),
+                fitWidth: size.width, fitHeight: size.height};
+            imageLoadStatus.textContent = imageLoadStatus.dataset.preview.replace(
+                /[{](width|height|ratio|fitWidth|fitHeight)[}]/g, (_, key) => values[key]
+            );
+            proposedSize = size;
+            applyBackgroundSize.hidden = false;
+            return;
+        }
+        nodeField('width').value = size.width;
+        nodeField('height').value = size.height;
         captureAspectRatio();
     };
     image.onerror = () => stopWaiting('error');
@@ -950,6 +993,33 @@ function fitNewBackgroundImage() {
     }
     image.src = url;
 }
+
+function clearBackgroundProposal() {
+    proposedSize = null;
+    if (applyBackgroundSize) {
+        applyBackgroundSize.hidden = true;
+    }
+}
+
+checkBackground?.addEventListener('click', () => fitNewBackgroundImage(true));
+applyBackgroundSize?.addEventListener('click', () => {
+    if (!proposedSize) {
+        return;
+    }
+    nodeField('width').value = proposedSize.width;
+    nodeField('height').value = proposedSize.height;
+    captureAspectRatio();
+    geometry.open = true;
+    showImageLoadStatus('applied');
+    checkBackground.focus();
+    clearBackgroundProposal();
+    updateFormGuidance();
+});
+nodeField('custom_image').addEventListener('input', () => {
+    if (!$newNode) {
+        fitNewBackgroundImage();
+    }
+});
 
 backgroundCheckbox.addEventListener('change', () => {
     updateBackgroundFields();
@@ -962,6 +1032,7 @@ for (const name of ['width', 'height']) {
     nodeField(name).addEventListener('input', () => {
         ++backgroundImageRequest;
         clearTimeout(imageLoadTimer);
+        clearBackgroundProposal();
         if (loadingImageSize) {
             showImageLoadStatus();
         }

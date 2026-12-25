@@ -100,7 +100,38 @@ JS));
         $I->waitForJS('return location.pathname.includes("/orgmap/admin/index")', 10);
         Assert::assertTrue($node->refresh());
         Assert::assertEquals([400, 200, 700, 400], [$node->pos_x, $node->pos_y, $node->width, $node->height]);
+        $this->checkReplacementImage($I, $node);
         $node->delete();
+    }
+
+    private function checkReplacementImage(\orgmap\AcceptanceTester $I, \humhub\modules\orgmap\models\Node $node): void
+    {
+        $name = 'orgmap-replacement-' . bin2hex(random_bytes(8)) . '.png';
+        $path = Yii::getAlias('@webroot') . '/' . $name;
+        Assert::assertTrue(imagepng(imagecreatetruecolor(600, 600), $path));
+        try {
+            $I->amOnPage('/orgmap/admin/update?id=' . $node->id);
+            $I->waitForElementVisible('#node-title');
+            $origin = $I->executeJS('return location.origin');
+            $I->fillField('#node-custom_image', $origin . '/missing-' . $name);
+            $this->clickVisible($I, '#orgmap-check-background');
+            $I->waitForJS('return document.querySelector("#orgmap-image-load-status").classList.contains("text-danger")');
+            $url = $origin . '/' . $name;
+            $I->fillField('#node-custom_image', $url);
+            $this->clickVisible($I, '#orgmap-check-background');
+            $I->waitForElementVisible('#orgmap-apply-background-size');
+            $I->see('1:1', '#orgmap-image-load-status');
+            Assert::assertSame('700', $I->executeJS('return document.querySelector("#node-width").value'));
+            $this->clickVisible($I, '#orgmap-apply-background-size');
+            Assert::assertSame('400', $I->grabValueFrom('#node-width'));
+            $this->clickVisible($I, 'button[type="submit"]');
+            $I->waitForJS('return location.pathname.includes("/orgmap/admin/index")', 10);
+            Assert::assertTrue($node->refresh());
+            Assert::assertSame($url, $node->custom_image);
+            Assert::assertEquals([400, 200, 400, 400], [$node->pos_x, $node->pos_y, $node->width, $node->height]);
+        } finally {
+            unlink($path);
+        }
     }
 
     /** Center a visible control before activating it, independent of sticky layout shifts. */

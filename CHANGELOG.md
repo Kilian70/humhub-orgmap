@@ -7,6 +7,12 @@ Versioning** where practical.
 
 ------------------------------------------------------------------------
 
+## [1.4.15]
+
+- Check replacement image URLs for existing backgrounds and show the detected
+  dimensions, aspect ratio and a proportional size proposal.
+- Apply the proposed size only on confirmation and preserve the background position.
+
 ## [1.4.14]
 
 - Temporarily disable saving while measuring an external background image.

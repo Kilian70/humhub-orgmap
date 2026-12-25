@@ -171,3 +171,20 @@ Geprüft wurden Ladesperre, fehlerhafte URL, Grössenkopplung in beide
 Richtungen, Freigabe nach Ausschalten sowie das Speichern mit einer echten
 HTTPS-Bild-URL. Syntax und Basisprüfung bestanden. Der API-Abgleich meldete
 die bestehenden Hinweise zu IconPicker, MenuLink und einem Integrationstest.
+# Bestehenden Hintergrund per Bild-URL ersetzen
+
+Basis OrgMap 1.4.14 (`f8b7e9b`). «Bild prüfen» lädt die eingegebene URL
+auf ausdrückliche Aktion im Browser ohne Referrer und zeigt Bildmasse,
+Seitenverhältnis und einen proportionalen Grössenvorschlag innerhalb der
+aktuellen Abmessungen. Erst «Vorgeschlagene Grösse übernehmen» füllt Breite
+und Höhe. Speichern verwendet den bestehenden Controller und erhält X und Y.
+DP-07 betrifft den bestehenden Bildanbieter und den expliziten Browserabruf.
+Die Änderung erweitert weder Datenmodell noch Berechtigungen oder Empfängerkreis.
+
+Gemeinsames MAMP-Labor, HumHub 1.19.6, Firefox/Selenium: 4 Browsertests,
+52 Assertions bestanden. Der Austauschtest prüft den defekten Link, 1:1,
+die unveränderte Breite vor dem Übernehmen und die gespeicherten Masse und
+Koordinaten danach. Der zusätzliche HTTPS-Speichertest betrifft das Anlegen.
+Basisprüfung und Syntax bestanden. Der statische API-Abgleich für 1.19.6
+und 1.20-dev enthält bestehende Hinweise zu IconPicker, MenuLink und einem
+Integrationstest. Keine vollständige WCAG- oder 1.20-Laufzeitabnahme.
