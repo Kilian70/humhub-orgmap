@@ -81,17 +81,7 @@ document.dispatchEvent(new MouseEvent('mouseup', {bubbles: true}));
 JS);
                     Assert::assertEqualsWithDelta($padding + 30, $I->executeJS('return window.orgmapView.panX'), 1);
                     if ($padding === 24 && $I->executeJS('return document.fullscreenEnabled')) {
-                        // Keyboard activation targets the button even in a resized browser window.
-                        $I->pressKey('#orgmap-fullscreen', \Facebook\WebDriver\WebDriverKeys::ENTER);
-                        $I->waitForJS(<<<'JS'
-return document.fullscreenElement === document.querySelector('.orgmap-layout').closest('.container')
-    && document.querySelector('#orgmap-fullscreen').getAttribute('aria-pressed') === 'true';
-JS, 10);
-                        $I->pressKey('#orgmap-fullscreen', \Facebook\WebDriver\WebDriverKeys::ENTER);
-                        $I->waitForJS(<<<'JS'
-return !document.fullscreenElement
-    && document.querySelector('#orgmap-fullscreen').getAttribute('aria-pressed') === 'false';
-JS, 10);
+                        $this->checkFullscreen($I);
                     }
                 }
                 $I->amOnPage('/orgmap/map/index?edit=1');
@@ -106,4 +96,59 @@ JS, 10);
             }
         }
     }
+    private function checkFullscreen(\orgmap\AcceptanceTester $I): void
+    {
+        $I->executeJS(<<<'JS'
+const probe = document.createElement('button');
+probe.id = 'orgmap-fullscreen-probe';
+probe.type = 'button';
+probe.textContent = 'Test native fullscreen';
+document.querySelector('#orgmap-fullscreen').after(probe);
+probe.addEventListener('click', async () => {
+    try {
+        await document.querySelector('.orgmap-layout').closest('.container').requestFullscreen();
+        await document.exitFullscreen();
+        probe.dataset.result = 'supported';
+    } catch (error) {
+        probe.dataset.result = error.name + ': ' + error.message;
+    }
+}, {once: true});
+JS);
+        $I->pressKey('#orgmap-fullscreen-probe', \Facebook\WebDriver\WebDriverKeys::ENTER);
+        $I->waitForJS('return Boolean(document.querySelector("#orgmap-fullscreen-probe").dataset.result)', 10);
+        $result = $I->executeJS(<<<'JS'
+const probe = document.querySelector('#orgmap-fullscreen-probe');
+const result = probe.dataset.result;
+probe.remove();
+return result;
+JS);
+        if ($result !== 'supported') {
+            // Test the application's calls and UI when the browser rejects native fullscreen.
+            fwrite(STDOUT, "\nNative fullscreen unavailable in this browser session: " . $result . "\n");
+            $I->executeJS(<<<'JS'
+const layout = document.querySelector('.orgmap-layout').closest('.container');
+let fullscreenElement = null;
+Object.defineProperty(document, 'fullscreenElement', {get: () => fullscreenElement});
+const changeFullscreen = (element) => {
+    fullscreenElement = element;
+    document.dispatchEvent(new Event('fullscreenchange'));
+    return Promise.resolve();
+};
+layout.requestFullscreen = () => changeFullscreen(layout);
+document.exitFullscreen = () => changeFullscreen(null);
+JS);
+        }
+
+        $I->pressKey('#orgmap-fullscreen', \Facebook\WebDriver\WebDriverKeys::ENTER);
+        $I->waitForJS(<<<'JS'
+return document.fullscreenElement === document.querySelector('.orgmap-layout').closest('.container')
+    && document.querySelector('#orgmap-fullscreen').getAttribute('aria-pressed') === 'true';
+JS, 10);
+        $I->pressKey('#orgmap-fullscreen', \Facebook\WebDriver\WebDriverKeys::ENTER);
+        $I->waitForJS(<<<'JS'
+return !document.fullscreenElement
+    && document.querySelector('#orgmap-fullscreen').getAttribute('aria-pressed') === 'false';
+JS, 10);
+    }
+
 }

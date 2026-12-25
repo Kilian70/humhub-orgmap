@@ -5,16 +5,18 @@
   verwendet für das lokale Testbild jetzt `127.0.0.1`, wenn der Testserver
   unter `localhost` geöffnet ist. Datenbankprüfungen für URL, Grösse und
   Position bleiben Bestandteil des Tests.
-- Der Vollbildtest aktiviert die Schaltfläche per Enter und prüft beim Ein-
-  und Ausschalten den nativen Vollbildzustand und `aria-pressed`. Das alte
-  Protokoll belegt den Timeout nach dem Klick, aber keine Chrome-Fehlerursache.
+- Der Vollbildtest prüft die Browser-API zuerst unabhängig von der OrgMap-
+  Schaltfläche. Wenn der Browser den nativen Wechsel ablehnt, protokolliert
+  der Test den Grund und simuliert die Browser-API. Er prüft in beiden Fällen
+  Ein- und Ausschalten über die OrgMap-Schaltfläche samt `aria-pressed`.
 - Testanleitung: Im gemeinsamen MAMP-Testlabor den zentralen Runner mit
   `run --version 1.19 --module orgmap --suite acceptance` ausführen. Auf
   GitHub die korrigierte Revision mit dem Workflow `HumHub runtime tests`
   prüfen. Nur Testcode geändert.
 - Ergebnis: HumHub 1.19.6 im MAMP-Testlabor mit Firefox, 4 Tests und
-  52 Assertions bestanden. GitHub-Chrome bleibt bis zum Lauf mit der
-  korrigierten Revision offen.
+  52 Assertions bestanden beim ersten Fix. Lauf 51804254561 bestätigte
+  die Korrektur des Speichertests, der native Vollbildwechsel lief in Chrome
+  weiterhin in einen Timeout.
 
 # Review: Hintergrund-Bedienhilfe 1.4.8
 
