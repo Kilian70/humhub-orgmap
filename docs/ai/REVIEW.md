@@ -123,3 +123,37 @@ API-/Metadaten-/Syntax-, Qualitäts- und Regelstandsprüfung waren erfolgreich.
 Die Belege und offenen Laufzeitprüfungen sind in [TESTING-1.4.12.md](../TESTING-1.4.12.md)
 dokumentiert. Die Versionsanhebung betrifft Modulmetadaten und Dokumentation.
 Die Mindestversion bleibt 1.19. Die 1.20-Prüfung ist ein Quellcodeabgleich.
+# Kartenrahmen beim Einpassen des Hintergrundbilds
+
+Basis: OrgMap 1.4.12 (`7b6aa8e`). In Karte und Split wird die vorhandene
+Hintergrundfläche einheitlich skaliert und der Rahmen horizontal zentriert.
+Der Innenabstand beträgt 24 CSS-Pixel auf dem Desktop und 12 CSS-Pixel im
+schmalen Layout. Im mobilen Split steht die Karte unter der Navigation.
+Der Bearbeitungsmodus behält seine bisherige Arbeitsfläche. Die Änderung
+betrifft ausschliesslich die Kamera und das Layout im Browser, ohne neue
+Felder, Netzwerkziele, Rollen oder Datenverarbeitung (DP-01 bis DP-13).
+
+Prüfung im zentralen Labor: HumHub 1.19.6 (`52e49db`), Codeception
+`--module orgmap --suite acceptance`. Synthetische Bilder in 1:1 und 16:9,
+Desktop und schmales Firefox-Fenster. Keine Produktionsdaten verwendet.
+API-Check für 1.19.6 und 1.20.0-dev (`ac8c819`) meldet bestehende Hinweise
+zum IconPicker, MenuLink und einem früheren Integrationstest. Kein
+1.20-Laufzeittest und keine vollständige WCAG-Abnahme.
+
+## Hintergrundformular
+
+Bei neuen Hintergrundflächen ermittelt der Browser die Bildproportionen.
+Der Server begrenzt die Startgrösse auf die Arbeitsfläche und setzt die
+Position aus den Abmessungen. Ohne lesbare Bildgrösse dient die Arbeitsfläche
+als Vorgabe, das Bild wird proportional darin dargestellt. Bestehende
+Hintergründe behalten ihre Position. Die Breite und Höhe können unter
+«Erweitert» gezielt geändert werden. Externe Bild-URLs werden bei neuen
+Hintergründen zur Grössenermittlung im Browser ohne Referrer geladen (DP-07).
+Der Server lädt dafür keine URLs. Weitere Datenschutz-Prüfpunkte sowie
+Berechtigungen und Datenmodell sind durch diese Änderung nicht erweitert.
+
+Gemeinsames MAMP-Labor, HumHub 1.19.6: 2 Firefox-Browsertests mit 36
+Assertions bestanden. Geprüft wurden Rahmen und Kamerabedienung sowie
+Einklappen, Speichern der Startgeometrie und manuelle Grössenänderung bei
+unveränderter Position. Die tatsächliche Bildmessung externer URLs wurde im
+Speichertest nicht separat verifiziert.

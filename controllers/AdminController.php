@@ -252,6 +252,18 @@ class AdminController extends Controller
 	*/
 	
 	if ($model->load(Yii::$app->request->post())) {
+
+		if ($model->is_background) {
+			$width = filter_var($model->width, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: $workspaceWidth;
+			$height = filter_var($model->height, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: $workspaceHeight;
+			$scale = min(1, $workspaceWidth / $width, $workspaceHeight / $height);
+			$model->width = max(Node::MIN_SIZE, (int) round($width * $scale));
+			$model->height = max(Node::MIN_SIZE, (int) round($height * $scale));
+			$model->pos_x = intdiv($model->width, 2);
+			$model->pos_y = intdiv($model->height, 2);
+			$model->shape = 'rectangle';
+			$model->background_size = 'contain';
+		}
 	
 		if (
 			empty($model->color)
@@ -377,6 +389,11 @@ class AdminController extends Controller
 		*/
 	
 		if ($model->load(Yii::$app->request->post())) {
+			if ($model->is_background || $model->getOldAttribute('is_background')) {
+				foreach (['pos_x', 'pos_y', 'radius'] as $attribute) {
+					$model->$attribute = $model->getOldAttribute($attribute);
+				}
+			}
 			$transaction = Yii::$app->db->beginTransaction();
 			try {
 				if (!$model->save()) {

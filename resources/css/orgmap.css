@@ -21,6 +21,14 @@
 	outline-offset: 2px;
 }
 
+@media screen {
+	.orgmap-scroll.orgmap-scroll--background-fit {
+		max-width: 100%;
+		margin-inline: auto;
+		padding-bottom: 0;
+	}
+}
+
 html[data-bs-theme="dark"] .orgmap-scroll:focus-visible,
 html[data-bs-theme="dark"] .table-responsive:focus-visible {
 	outline-color: #76bdff;
@@ -400,7 +408,7 @@ Mobile Layout
 		margin-right: 6px;
 	}
 
-	.orgmap-layout {
+	.orgmap-layout[data-view-mode="split"] {
 
 		display: block;
 	}

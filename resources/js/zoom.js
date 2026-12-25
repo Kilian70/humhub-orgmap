@@ -31,8 +31,9 @@
 	
 				window.orgmapView.zoom -= 0.1;
 	
-				if (window.orgmapView.zoom < 0.3) {
-					window.orgmapView.zoom = 0.3;
+				const minimumZoom = window.orgmapView.minimumZoom ?? 0.3;
+				if (window.orgmapView.zoom < minimumZoom) {
+					window.orgmapView.zoom = minimumZoom;
 				}
 	
 					applyZoom();
@@ -123,7 +124,7 @@
 				const localX = midpoint.x - stageRect.left;
 				const localY = midpoint.y - stageRect.top;
 				const nextZoom = Math.max(
-					0.2,
+					Math.min(0.2, window.orgmapView.minimumZoom ?? 0.2),
 					Math.min(3, pinchStartZoom * (currentDistance / pinchStartDistance))
 				);
 
@@ -179,7 +180,7 @@
 				zoomIn.disabled = zoom >= 2.999;
 			}
 			if (zoomOut) {
-				zoomOut.disabled = zoom <= 0.301;
+					zoomOut.disabled = zoom <= (window.orgmapView.minimumZoom ?? 0.3) + 0.001;
 			}
 
 			if (announce) {
@@ -332,6 +333,7 @@
 	const fitToBackground = wrapper.dataset.workspaceSize === 'background';
 	const isEditMode = wrapper.dataset.editMode === '1';
 	const fitToScreen = fitToBackground && !isEditMode;
+	const fitFrame = fitToScreen && wrapper.querySelector('.org-node-is-background.org-node-has-image');
 
 	const mapBounds =
 		getMapBounds();
@@ -339,7 +341,9 @@
 	if (!mapBounds) {
 		return;
 	}
-	const availableWidth = scroll.clientWidth;
+	const availableWidth = fitFrame
+		? (scroll.closest('.orgmap-main')?.clientWidth ?? scroll.clientWidth)
+		: scroll.clientWidth;
 	
 	let availableHeight = scroll.clientHeight;
 
@@ -349,6 +353,31 @@
 
 	const isMobile = window.innerWidth < 768;
 	const isFullscreen = Boolean(document.fullscreenElement);
+	if (fitFrame) {
+		const padding = isMobile ? 12 : 24;
+		const viewportHeight = window.visualViewport?.height || window.innerHeight;
+		// In mobile Split the navigation is above the map, outside its height budget.
+		const top = isMobile && !isFullscreen ? 0 : Math.max(0, scroll.getBoundingClientRect().top);
+		const heightBudget = Math.max(1, viewportHeight - top - padding * 3);
+		const zoom = Math.min(
+			Math.max(1, availableWidth - padding * 2) / mapBounds.width,
+			heightBudget / mapBounds.height,
+			1.5
+		);
+		const width = Math.ceil(mapBounds.width * zoom + padding * 2);
+		const height = Math.ceil(mapBounds.height * zoom + padding * 2);
+		window.orgmapView.zoom = zoom;
+		window.orgmapView.minimumZoom = Math.min(0.3, zoom);
+		window.orgmapView.panX = padding - mapBounds.minX * zoom;
+		window.orgmapView.panY = padding - mapBounds.minY * zoom;
+		scroll.classList.add('orgmap-scroll--background-fit');
+		scroll.style.width = stage.style.width = width + 'px';
+		scroll.style.height = stage.style.height = height + 'px';
+		return;
+	}
+	scroll.classList.remove('orgmap-scroll--background-fit');
+	scroll.style.width = '';
+	delete window.orgmapView.minimumZoom;
 	const cameraPadding = isMobile ? 12 : 40;
 	const widthZoom =
 		(availableWidth - cameraPadding * 2) / mapBounds.width;

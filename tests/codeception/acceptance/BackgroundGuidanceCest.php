@@ -45,9 +45,30 @@ class BackgroundGuidanceCest
         $I->dontSeeElement('#orgmap-position-warning');
         $this->clickVisible($I, 'label[for="node-is_background"]');
         $I->seeElement('#orgmap-background-help');
-        $this->clickVisible($I, '#fill-workspace');
+        $I->waitForJS('return !document.querySelector("#orgmap-geometry").open');
+        $this->clickVisible($I, '#orgmap-geometry summary');
+        Assert::assertTrue($I->executeJS('return document.querySelector("#node-pos_x").readOnly && document.querySelector("#node-pos_y").readOnly'));
+        Assert::assertFalse($I->executeJS('return document.querySelector("#node-width").readOnly || document.querySelector("#node-height").readOnly'));
         $I->dontSeeElement('#orgmap-position-warning');
         $I->makeScreenshot('orgmap-background-guidance');
+
+        $I->fillField('#node-title', 'Automatic background geometry fixture');
+        $I->executeJS('document.querySelector("#node-width").value = 800; document.querySelector("#node-height").value = 400');
+        $this->clickVisible($I, 'button[type="submit"]');
+        $I->waitForJS('return location.pathname.includes("/orgmap/admin/index")', 10);
+        $node = \humhub\modules\orgmap\models\Node::findOne(['title' => 'Automatic background geometry fixture']);
+        Assert::assertNotNull($node);
+        Assert::assertEquals([400, 200, 800, 400], [$node->pos_x, $node->pos_y, $node->width, $node->height]);
+        $I->amOnPage('/orgmap/admin/update?id=' . $node->id);
+        $I->waitForElementVisible('#node-title');
+        $this->clickVisible($I, '#orgmap-geometry summary');
+        $I->fillField('#node-width', '700');
+        $I->executeJS('document.querySelector("#node-pos_x").value = 999');
+        $this->clickVisible($I, 'button[type="submit"]');
+        $I->waitForJS('return location.pathname.includes("/orgmap/admin/index")', 10);
+        Assert::assertTrue($node->refresh());
+        Assert::assertEquals([400, 200, 700, 400], [$node->pos_x, $node->pos_y, $node->width, $node->height]);
+        $node->delete();
     }
 
     /** Center a visible control before activating it, independent of sticky layout shifts. */

@@ -7,6 +7,13 @@ Versioning** where practical.
 
 ------------------------------------------------------------------------
 
+## [1.4.13]
+
+- Centre the map frame around fitted background images, including in mobile Split view.
+- Place new backgrounds automatically. Keep their coordinates fixed in the form
+  and allow width and height adjustments under Advanced.
+- Verified locally on HumHub 1.19.6 with Firefox.
+
 ## [1.4.12] - 2026-12-24
 
 ### Fixed
