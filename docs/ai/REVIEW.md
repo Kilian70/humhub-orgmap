@@ -157,3 +157,17 @@ Assertions bestanden. Geprüft wurden Rahmen und Kamerabedienung sowie
 Einklappen, Speichern der Startgeometrie und manuelle Grössenänderung bei
 unveränderter Position. Die tatsächliche Bildmessung externer URLs wurde im
 Speichertest nicht separat verifiziert.
+
+### Ladeanzeige und Seitenverhältnis-Schloss
+
+Basis OrgMap 1.4.13 (`5979774`). Bei neuen Hintergründen sperrt das Formular
+Speichern während des externen Bildabrufs. Fehler und das Zeitlimit von acht
+Sekunden geben Speichern mit einem Hinweis wieder frei. Unter «Erweitert»
+koppelt die optionale Checkbox die Abmessungen für die laufende Bearbeitung.
+Es gibt keine neuen Datenfelder und keine zusätzlichen Empfänger (DP-01–13).
+
+Zentraler Firefox-Lauf unter HumHub 1.19.6: 4 Tests, 45 Assertions.
+Geprüft wurden Ladesperre, fehlerhafte URL, Grössenkopplung in beide
+Richtungen, Freigabe nach Ausschalten sowie das Speichern mit einer echten
+HTTPS-Bild-URL. Syntax und Basisprüfung bestanden. Der API-Abgleich meldete
+die bestehenden Hinweise zu IconPicker, MenuLink und einem Integrationstest.

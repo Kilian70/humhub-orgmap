@@ -292,9 +292,13 @@ $this->title = Yii::t('OrgmapModule.base', 'ORG. Kreis');
 	<div class="orgmap-custom-image-field">
 	
 		<?= $form->field($model, 'custom_image')
-			->textInput() ?>
+			->textInput(['aria-describedby' => 'orgmap-image-load-status']) ?>
 	
 	</div>	
+
+    <p id="orgmap-image-load-status" role="status"
+       data-loading="<?= Html::encode(Yii::t('OrgmapModule.base', 'Bildgrösse wird ermittelt …')) ?>"
+       data-error="<?= Html::encode(Yii::t('OrgmapModule.base', 'Das Bild konnte nicht geladen werden. Prüfe den Link oder gib Breite und Höhe unter «Erweitert» manuell ein.')) ?>"></p>
 
 	<div id="orgmap-image-warning" class="alert alert-warning" role="status" hidden>
     <?= Html::encode(Yii::t('OrgmapModule.base', 'Ein Bild ist ausgewählt, wird bei dieser Darstellung aber nicht angezeigt.')) ?>
@@ -570,6 +574,11 @@ $this->title = Yii::t('OrgmapModule.base', 'ORG. Kreis');
 
 <?= $form->field($model, 'height')->label(Yii::t('OrgmapModule.base', 'Höhe (Pixel)'))->textInput() ?>
 
+<?= Html::checkbox('orgmap_aspect_lock', false, [
+    'id' => 'orgmap-aspect-lock',
+    'label' => Html::encode(Yii::t('OrgmapModule.base', 'Seitenverhältnis beibehalten')),
+]) ?>
+
 <?= $form->field($model, 'sort_order')->textInput() ?>
 
 <?= $form->field($model, 'font_size') ?>    
@@ -612,7 +621,8 @@ $this->title = Yii::t('OrgmapModule.base', 'ORG. Kreis');
 			),
 	
 			[
-				'class' => 'btn btn-success btn-sm'
+				'class' => 'btn btn-success btn-sm',
+				'id' => 'orgmap-save-node',
 			]
 	
 		) ?>
@@ -852,6 +862,33 @@ const geometry = document.getElementById('orgmap-geometry');
 const initialBackground = backgroundCheckbox.checked;
 const nodeField = name => document.getElementById('node-' + name);
 let backgroundImageRequest = 0;
+let imageLoadTimer;
+let lockedRatio = null;
+const imageLoadStatus = document.getElementById('orgmap-image-load-status');
+const saveNode = document.getElementById('orgmap-save-node');
+const aspectLock = document.getElementById('orgmap-aspect-lock');
+let loadingImageSize = false;
+
+function showImageLoadStatus(status = '') {
+    loadingImageSize = status === 'loading';
+    saveNode.disabled = loadingImageSize;
+    imageLoadStatus.textContent = imageLoadStatus.dataset[status] || '';
+    imageLoadStatus.classList.toggle('text-danger', status === 'error');
+}
+
+saveNode.form.addEventListener('submit', event => {
+    if (loadingImageSize) {
+        event.preventDefault();
+    }
+});
+
+function captureAspectRatio() {
+    const width = Number(nodeField('width').value);
+    const height = Number(nodeField('height').value);
+    lockedRatio = width > 0 && height > 0 ? width / height : null;
+}
+
+aspectLock.addEventListener('change', captureAspectRatio);
 
 function updateBackgroundFields() {
     const background = backgroundCheckbox.checked;
@@ -865,6 +902,8 @@ function updateBackgroundFields() {
 
 function fitNewBackgroundImage() {
     const request = ++backgroundImageRequest;
+    clearTimeout(imageLoadTimer);
+    showImageLoadStatus();
     if (!$newNode || !backgroundCheckbox.checked) {
         return;
     }
@@ -878,16 +917,37 @@ function fitNewBackgroundImage() {
     if (!url || !/^(https?:|[/])/i.test(url)) {
         return;
     }
+    if (source === 'custom') {
+        showImageLoadStatus('loading');
+    }
+    const stopWaiting = (status = '') => {
+        if (request !== backgroundImageRequest) {
+            return false;
+        }
+        ++backgroundImageRequest;
+        clearTimeout(imageLoadTimer);
+        showImageLoadStatus(status);
+        return true;
+    };
     const image = new Image();
     image.referrerPolicy = 'no-referrer';
     image.onload = () => {
-        if (request !== backgroundImageRequest || !image.naturalWidth || !image.naturalHeight) {
+        if (!image.naturalWidth || !image.naturalHeight) {
+            stopWaiting('error');
+            return;
+        }
+        if (!stopWaiting()) {
             return;
         }
         const scale = Math.min($workspaceWidth / image.naturalWidth, $workspaceHeight / image.naturalHeight);
         nodeField('width').value = Math.max(20, Math.round(image.naturalWidth * scale));
         nodeField('height').value = Math.max(20, Math.round(image.naturalHeight * scale));
+        captureAspectRatio();
     };
+    image.onerror = () => stopWaiting('error');
+    if (source === 'custom') {
+        imageLoadTimer = setTimeout(() => stopWaiting('error'), 8000);
+    }
     image.src = url;
 }
 
@@ -899,7 +959,18 @@ for (const name of ['image_source', 'asset_id', 'custom_image']) {
     nodeField(name).addEventListener('change', fitNewBackgroundImage);
 }
 for (const name of ['width', 'height']) {
-    nodeField(name).addEventListener('input', () => ++backgroundImageRequest);
+    nodeField(name).addEventListener('input', () => {
+        ++backgroundImageRequest;
+        clearTimeout(imageLoadTimer);
+        if (loadingImageSize) {
+            showImageLoadStatus();
+        }
+        const value = Number(nodeField(name).value);
+        if (aspectLock.checked && lockedRatio && Number.isInteger(value) && value > 0) {
+            const other = name === 'width' ? 'height' : 'width';
+            nodeField(other).value = Math.round(name === 'width' ? value / lockedRatio : value * lockedRatio);
+        }
+    });
 }
 
 // Guidance never changes existing values until the user chooses a correction.

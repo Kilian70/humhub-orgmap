@@ -8,6 +8,38 @@ use PHPUnit\Framework\Assert;
 
 class BackgroundGuidanceCest
 {
+    public function testExternalImageLoadingAndAspectLock(\orgmap\AcceptanceTester $I): void
+    {
+        $pm = new PermissionManager();
+        foreach (Group::find()->where(['is_admin_group' => 1])->all() as $group) {
+            $pm->setGroupState($group->id, ManageOrgMap::class, BasePermission::STATE_ALLOW);
+        }
+        $I->amAdmin();
+        $I->amOnPage('/orgmap/admin/create');
+        $I->waitForElementVisible('#node-title', 15);
+        $I->selectOption('#node-image_source', 'custom');
+        $this->clickVisible($I, 'label[for="node-is_background"]');
+        Assert::assertTrue($I->executeJS(<<<'JS'
+const input = document.querySelector('#node-custom_image');
+input.value = location.origin + '/orgmap-tests-missing-background.png';
+input.dispatchEvent(new Event('change', {bubbles: true}));
+return document.querySelector('#orgmap-save-node').disabled
+    && document.querySelector('#orgmap-image-load-status').textContent.length > 0;
+JS));
+        $I->waitForJS('return document.querySelector("#orgmap-image-load-status").classList.contains("text-danger") && !document.querySelector("#orgmap-save-node").disabled');
+        $this->clickVisible($I, '#orgmap-geometry summary');
+        $I->fillField('#node-width', '800');
+        $I->fillField('#node-height', '400');
+        $this->clickVisible($I, '#orgmap-aspect-lock');
+        $I->fillField('#node-width', '600');
+        Assert::assertSame('300', $I->grabValueFrom('#node-height'));
+        $I->fillField('#node-height', '350');
+        Assert::assertSame('700', $I->grabValueFrom('#node-width'));
+        $this->clickVisible($I, '#orgmap-aspect-lock');
+        $I->fillField('#node-width', '500');
+        Assert::assertSame('350', $I->grabValueFrom('#node-height'));
+    }
+
     public function testHiddenImageAndClippedPositionCanBeCorrectedExplicitly(\orgmap\AcceptanceTester $I): void
     {
         $pm = new PermissionManager();

@@ -7,6 +7,12 @@ Versioning** where practical.
 
 ------------------------------------------------------------------------
 
+## [1.4.14]
+
+- Temporarily disable saving while measuring an external background image.
+- Explain failed or timed-out image loads and allow manual dimensions.
+- Add an optional aspect-ratio lock for width and height.
+
 ## [1.4.13]
 
 - Centre the map frame around fitted background images, including in mobile Split view.
