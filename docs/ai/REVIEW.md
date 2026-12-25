@@ -17,6 +17,10 @@
   52 Assertions bestanden beim ersten Fix. Lauf 51804254561 bestätigte
   die Korrektur des Speichertests, der native Vollbildwechsel lief in Chrome
   weiterhin in einen Timeout.
+- Lauf 51807895093 zeigte unter HumHub 1.19.6 mit PHP 8.5, dass der
+  Test auf die Fehlermeldung nach fünf Sekunden abbrach. Das Formular
+  meldet eine ausbleibende Bildantwort nach acht Sekunden. Beide Tests für
+  kaputte Bildlinks warten jetzt bis zu 15 Sekunden auf den Fehlerzustand.
 
 # Review: Hintergrund-Bedienhilfe 1.4.8
 

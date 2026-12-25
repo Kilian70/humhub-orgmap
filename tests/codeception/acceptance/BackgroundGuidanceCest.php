@@ -8,6 +8,9 @@ use PHPUnit\Framework\Assert;
 
 class BackgroundGuidanceCest
 {
+    // The form allows eight seconds before reporting an unresponsive image URL.
+    private const IMAGE_ERROR_WAIT_SECONDS = 15;
+
     public function testExternalImageLoadingAndAspectLock(\orgmap\AcceptanceTester $I): void
     {
         $pm = new PermissionManager();
@@ -26,7 +29,11 @@ input.dispatchEvent(new Event('change', {bubbles: true}));
 return document.querySelector('#orgmap-save-node').disabled
     && document.querySelector('#orgmap-image-load-status').textContent.length > 0;
 JS));
-        $I->waitForJS('return document.querySelector("#orgmap-image-load-status").classList.contains("text-danger") && !document.querySelector("#orgmap-save-node").disabled');
+        $I->waitForJS(
+            'return document.querySelector("#orgmap-image-load-status").classList.contains("text-danger")'
+                . ' && !document.querySelector("#orgmap-save-node").disabled',
+            self::IMAGE_ERROR_WAIT_SECONDS
+        );
         $this->clickVisible($I, '#orgmap-geometry summary');
         $I->fillField('#node-width', '800');
         $I->fillField('#node-height', '400');
@@ -122,7 +129,10 @@ return url.origin;
 JS);
             $I->fillField('#node-custom_image', $origin . '/missing-' . $name);
             $this->clickVisible($I, '#orgmap-check-background');
-            $I->waitForJS('return document.querySelector("#orgmap-image-load-status").classList.contains("text-danger")');
+            $I->waitForJS(
+                'return document.querySelector("#orgmap-image-load-status").classList.contains("text-danger")',
+                self::IMAGE_ERROR_WAIT_SECONDS
+            );
             $url = $origin . '/' . $name;
             $I->fillField('#node-custom_image', $url);
             $this->clickVisible($I, '#orgmap-check-background');
