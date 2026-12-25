@@ -112,7 +112,14 @@ JS));
         try {
             $I->amOnPage('/orgmap/admin/update?id=' . $node->id);
             $I->waitForElementVisible('#node-title');
-            $origin = $I->executeJS('return location.origin');
+            // Yii's URL validator requires a dotted host, even for a local fixture.
+            $origin = $I->executeJS(<<<'JS'
+const url = new URL(location.origin);
+if (url.hostname === 'localhost') {
+    url.hostname = '127.0.0.1';
+}
+return url.origin;
+JS);
             $I->fillField('#node-custom_image', $origin . '/missing-' . $name);
             $this->clickVisible($I, '#orgmap-check-background');
             $I->waitForJS('return document.querySelector("#orgmap-image-load-status").classList.contains("text-danger")');

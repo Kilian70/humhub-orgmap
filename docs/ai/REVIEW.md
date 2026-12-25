@@ -1,3 +1,21 @@
+# GitHub-Browsertests für OrgMap 1.4.15
+
+- Basis: GitHub-Lauf 51801273785, OrgMap-Commit `37d213a`. Das gespeicherte
+  Formular zeigt beim zweiten Speichern den Yii-Fehler zur Bild-URL. Der Test
+  verwendet für das lokale Testbild jetzt `127.0.0.1`, wenn der Testserver
+  unter `localhost` geöffnet ist. Datenbankprüfungen für URL, Grösse und
+  Position bleiben Bestandteil des Tests.
+- Der Vollbildtest aktiviert die Schaltfläche per Enter und prüft beim Ein-
+  und Ausschalten den nativen Vollbildzustand und `aria-pressed`. Das alte
+  Protokoll belegt den Timeout nach dem Klick, aber keine Chrome-Fehlerursache.
+- Testanleitung: Im gemeinsamen MAMP-Testlabor den zentralen Runner mit
+  `run --version 1.19 --module orgmap --suite acceptance` ausführen. Auf
+  GitHub die korrigierte Revision mit dem Workflow `HumHub runtime tests`
+  prüfen. Nur Testcode geändert.
+- Ergebnis: HumHub 1.19.6 im MAMP-Testlabor mit Firefox, 4 Tests und
+  52 Assertions bestanden. GitHub-Chrome bleibt bis zum Lauf mit der
+  korrigierten Revision offen.
+
 # Review: Hintergrund-Bedienhilfe 1.4.8
 
 Regelgrundlage: Kilian70/humhub-ai-dev, Commit

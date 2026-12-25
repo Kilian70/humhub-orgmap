@@ -81,10 +81,17 @@ document.dispatchEvent(new MouseEvent('mouseup', {bubbles: true}));
 JS);
                     Assert::assertEqualsWithDelta($padding + 30, $I->executeJS('return window.orgmapView.panX'), 1);
                     if ($padding === 24 && $I->executeJS('return document.fullscreenEnabled')) {
-                        $I->click('#orgmap-fullscreen');
-                        $I->waitForJS('return !!document.fullscreenElement', 5);
-                        $I->click('#orgmap-fullscreen');
-                        $I->waitForJS('return !document.fullscreenElement', 5);
+                        // Keyboard activation targets the button even in a resized browser window.
+                        $I->pressKey('#orgmap-fullscreen', \Facebook\WebDriver\WebDriverKeys::ENTER);
+                        $I->waitForJS(<<<'JS'
+return document.fullscreenElement === document.querySelector('.orgmap-layout').closest('.container')
+    && document.querySelector('#orgmap-fullscreen').getAttribute('aria-pressed') === 'true';
+JS, 10);
+                        $I->pressKey('#orgmap-fullscreen', \Facebook\WebDriver\WebDriverKeys::ENTER);
+                        $I->waitForJS(<<<'JS'
+return !document.fullscreenElement
+    && document.querySelector('#orgmap-fullscreen').getAttribute('aria-pressed') === 'false';
+JS, 10);
                     }
                 }
                 $I->amOnPage('/orgmap/map/index?edit=1');
