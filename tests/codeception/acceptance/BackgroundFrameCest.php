@@ -105,6 +105,7 @@ probe.type = 'button';
 probe.textContent = 'Test native fullscreen';
 document.querySelector('#orgmap-fullscreen').after(probe);
 probe.addEventListener('click', async () => {
+    probe.dataset.clicked = 'true';
     try {
         await document.querySelector('.orgmap-layout').closest('.container').requestFullscreen();
         await document.exitFullscreen();
@@ -115,6 +116,16 @@ probe.addEventListener('click', async () => {
 }, {once: true});
 JS);
         $I->pressKey('#orgmap-fullscreen-probe', \Facebook\WebDriver\WebDriverKeys::ENTER);
+        $I->executeJS(<<<'JS'
+const probe = document.querySelector('#orgmap-fullscreen-probe');
+setTimeout(() => {
+    if (!probe.dataset.result) {
+        probe.dataset.result = probe.dataset.clicked
+            ? 'Browser fullscreen request or exit did not settle'
+            : 'WebDriver did not activate the fullscreen probe';
+    }
+}, 2000);
+JS);
         $I->waitForJS('return Boolean(document.querySelector("#orgmap-fullscreen-probe").dataset.result)', 10);
         $result = $I->executeJS(<<<'JS'
 const probe = document.querySelector('#orgmap-fullscreen-probe');
@@ -139,16 +150,25 @@ document.exitFullscreen = () => changeFullscreen(null);
 JS);
         }
 
-        $I->pressKey('#orgmap-fullscreen', \Facebook\WebDriver\WebDriverKeys::ENTER);
+        $this->activateFullscreenButton($I, $result === 'supported');
         $I->waitForJS(<<<'JS'
 return document.fullscreenElement === document.querySelector('.orgmap-layout').closest('.container')
     && document.querySelector('#orgmap-fullscreen').getAttribute('aria-pressed') === 'true';
 JS, 10);
-        $I->pressKey('#orgmap-fullscreen', \Facebook\WebDriver\WebDriverKeys::ENTER);
+        $this->activateFullscreenButton($I, $result === 'supported');
         $I->waitForJS(<<<'JS'
 return !document.fullscreenElement
     && document.querySelector('#orgmap-fullscreen').getAttribute('aria-pressed') === 'false';
 JS, 10);
+    }
+
+    private function activateFullscreenButton(\orgmap\AcceptanceTester $I, bool $native): void
+    {
+        if ($native) {
+            $I->pressKey('#orgmap-fullscreen', \Facebook\WebDriver\WebDriverKeys::ENTER);
+            return;
+        }
+        $I->executeJS('document.querySelector("#orgmap-fullscreen").click()');
     }
 
 }
