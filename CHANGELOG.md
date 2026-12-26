@@ -7,6 +7,11 @@ Versioning** where practical.
 
 ------------------------------------------------------------------------
 
+## [1.4.16]
+
+- Correct the browser tests for fullscreen and saving a replacement background.
+- Wait for the form's image-load timeout when testing broken background URLs.
+
 ## [1.4.15]
 
 - Check replacement image URLs for existing backgrounds and show the detected
